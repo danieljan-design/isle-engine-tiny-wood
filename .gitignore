@@ -1,0 +1,20 @@
+# Reference stills (private, never committed)
+refs/
+
+# Renders, review images and clips (large, regenerate them with the app)
+exports/
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Node / Python
+node_modules/
+__pycache__/
+
+# Local snapshots (backups of the source while there is no repo)
+snapshots/

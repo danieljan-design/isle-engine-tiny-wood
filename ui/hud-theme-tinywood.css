@@ -1,0 +1,839 @@
+/* Tiny Wood's HUD, dark (the rework of Dec 7; docs/tinywood/hud.md). The Gloam's look: silver on near black, thin
+   carved borders, leaf and moth marks. Loaded only for a scene whose HUD config says theme: 'tinywood' (ui/hud.js adds
+   the class hud-theme-tinywood to #ui first), and every rule is scoped to that class, so no other scene's HUD changes.
+
+   Colours: near black glass with a cold blue cast, silver text, moonlight for what is on or chosen, a pale flame for
+   the lit beacons and a burning arrow, old blood for the hearts and the boss bar.
+   Shapes: squared panels with a double hairline (an outer border and a fainter inner one, like a carved frame), small
+   diamond studs at the corners, a slender silver leaf before each panel title, a moth on the talk card and the egg
+   pill. The names (the place, the panel titles, the talk card, the boss) are set in an old style serif.
+   The pictures (leaf, moth) are drawn here as small SVGs; nothing is taken from anywhere else. */
+
+#ui.hud-theme-tinywood {
+  --hud-text: rgba(232, 238, 246, 0.97);
+  --hud-text-2: rgba(206, 216, 228, 0.84);
+  --hud-label: rgba(170, 184, 202, 0.72);
+  --hud-faint: rgba(160, 174, 192, 0.56);
+  --hud-line: rgba(196, 210, 228, 0.12);
+  --hud-border: rgba(196, 210, 228, 0.26);
+  --hud-hover: rgba(200, 214, 232, 0.08);
+  --hud-fill: rgba(200, 216, 240, 0.14);
+  --hud-on: rgba(214, 228, 246, 0.95);
+  --tw-silver: rgb(214, 224, 236);
+  --tw-moon: rgb(238, 244, 252);
+  --tw-dim: rgba(150, 164, 184, 0.5);
+  --tw-carve: rgba(196, 210, 228, 0.11);
+  --tw-flame: rgb(238, 196, 128);
+  --tw-flame-2: rgba(238, 168, 90, 0.5);
+  --tw-blood: rgb(168, 30, 38);
+  --tw-serif: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --tw-ease: cubic-bezier(0.22, 0.75, 0.2, 1);
+}
+
+/* ---- the glass: near black, a cold cast, a silver rim ------------------------------------------------------------ */
+#ui.hud-theme-tinywood .hud-glass {
+  background: linear-gradient(180deg, rgba(14, 17, 24, calc(0.62 + 0.18 * var(--hud-k))), rgba(7, 8, 12, calc(0.72 + 0.16 * var(--hud-k))));
+  -webkit-backdrop-filter: blur(26px) saturate(0.6) brightness(calc(0.55 - 0.1 * var(--hud-k)));
+  backdrop-filter: blur(26px) saturate(0.6) brightness(calc(0.55 - 0.1 * var(--hud-k)));
+  border-color: var(--hud-border);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 18px 40px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(220, 232, 248, 0.06);
+}
+#ui.hud-theme-tinywood button:focus-visible {
+  outline-color: var(--tw-moon);
+}
+
+/* the carved inner hairline, with a small diamond stud at each corner (panels, help, cards, talk) */
+#ui.hud-theme-tinywood .hud-panel:not(.hud-panel-more)::after,
+#ui.hud-theme-tinywood .hud-help-card::after,
+#ui.hud-theme-tinywood .hud-card-frame::after,
+#ui.hud-theme-tinywood .hud-talk::after,
+#ui.hud-theme-tinywood .tw-boss::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 1px;
+  border: 1px solid var(--tw-carve);
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 0 8 4 4 8 0 4Z' fill='%23c8d4e2' fill-opacity='.55'/%3E%3C/svg%3E") left top / 7px 7px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 0 8 4 4 8 0 4Z' fill='%23c8d4e2' fill-opacity='.55'/%3E%3C/svg%3E") right top / 7px 7px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 0 8 4 4 8 0 4Z' fill='%23c8d4e2' fill-opacity='.55'/%3E%3C/svg%3E") left bottom / 7px 7px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 0 8 4 4 8 0 4Z' fill='%23c8d4e2' fill-opacity='.55'/%3E%3C/svg%3E") right bottom / 7px 7px no-repeat;
+  background-origin: border-box;
+}
+
+/* a slender silver leaf before each panel's title */
+#ui.hud-theme-tinywood .hud-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--tw-serif);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  color: var(--tw-moon);
+}
+#ui.hud-theme-tinywood .hud-panel-title::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: -1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21.2 2.8C13.6 3.6 6.4 9 4 20c7.4-.6 15-6.8 17.2-17.2Z' fill='%23cdd7e3' fill-opacity='.9'/%3E%3Cpath d='M2.6 21.4 19 5' fill='none' stroke='%230b0d12' stroke-width='1' stroke-linecap='round' stroke-opacity='.75'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#ui.hud-theme-tinywood .hud-panel-sub,
+#ui.hud-theme-tinywood .hud-col-label {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--hud-label);
+}
+#ui.hud-theme-tinywood .hud-panel-foot {
+  border-top: 1px solid var(--hud-line);
+}
+#ui.hud-theme-tinywood .hud-col-rule {
+  background: linear-gradient(to bottom, transparent, var(--hud-border) 20%, var(--hud-border) 80%, transparent);
+}
+#ui.hud-theme-tinywood .hud-panel {
+  border-radius: 4px;
+}
+
+/* ---- the place card: the name in the old serif, a dark pool behind it --------------------------------------------- */
+#ui.hud-theme-tinywood .hud-place-name {
+  font-family: var(--tw-serif);
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: 0.05em;
+  color: var(--tw-moon);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 18px rgba(0, 0, 0, 0.6);
+}
+#ui.hud-theme-tinywood .hud-place-line {
+  color: rgba(200, 212, 228, calc(0.74 + 0.16 * var(--hud-k)));
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+#ui.hud-theme-tinywood .hud-place::before {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, calc(0.42 + 0.3 * var(--hud-k))), rgba(0, 0, 0, 0));
+}
+
+/* ---- the bar: a carved tablet with a leaf on its end, square buttons ------------------------------------------------ */
+#ui.hud-theme-tinywood .hud-bar {
+  gap: 3px;
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+#ui.hud-theme-tinywood .hud-bar::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: calc(50% - 9px);
+  width: 22px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Cpath d='M28 10H17' stroke='%23b8c4d4' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M17.4 10C12 4.8 6 3.6 1 6.2 5.4 12.6 12 13.4 17.4 10Z' fill='%23cdd7e3' fill-opacity='.9'/%3E%3Cpath d='M16.4 9.8C11.6 8 6.8 7 2.4 6.6' fill='none' stroke='%230b0d12' stroke-width='.9' stroke-opacity='.7'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+#ui.hud-theme-tinywood .hud-btn {
+  border-radius: 3px;
+}
+#ui.hud-theme-tinywood .hud-btn:hover {
+  background-color: var(--hud-hover);
+}
+#ui.hud-theme-tinywood .hud-btn.is-open {
+  background-color: var(--hud-fill);
+  box-shadow: inset 0 0 0 1px rgba(214, 228, 246, 0.32);
+  color: var(--tw-moon);
+}
+#ui.hud-theme-tinywood .hud-btn[aria-pressed='true']:not(.is-open) {
+  background-color: rgba(200, 214, 232, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(200, 214, 232, 0.1);
+}
+#ui.hud-theme-tinywood .hud-tip {
+  border-radius: 3px;
+  letter-spacing: 0.02em;
+}
+
+/* ---- the pickers: thin carved arrows, each option its own small picture ------------------------------------------- */
+#ui.hud-theme-tinywood .hud-picker {
+  height: 52px;
+  border-top: 1px solid var(--hud-line);
+  border-bottom: 1px solid var(--hud-line);
+}
+#ui.hud-theme-tinywood .hud-arrow {
+  width: 36px;
+  height: 36px;
+  justify-self: center;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hud-border);
+}
+#ui.hud-theme-tinywood .hud-arrow .hud-ico {
+  position: relative;
+  transform: rotate(-45deg);
+}
+#ui.hud-theme-tinywood .hud-arrow:active .hud-ico {
+  transform: rotate(-45deg) scale(0.9);
+}
+#ui.hud-theme-tinywood .hud-arrow:hover {
+  background-color: var(--hud-fill);
+  box-shadow: inset 0 0 0 1px rgba(214, 228, 246, 0.45);
+}
+#ui.hud-theme-tinywood .hud-picker-value {
+  font-family: var(--tw-serif);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  color: var(--tw-moon);
+}
+#ui.hud-theme-tinywood .hud-picker-value span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+#ui.hud-theme-tinywood .hud-picker-value b {
+  font-weight: 600;
+}
+#ui.hud-theme-tinywood .hud-picker-pic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--tw-silver);
+  background: radial-gradient(circle at 50% 45%, rgba(200, 214, 232, 0.16), rgba(200, 214, 232, 0.03) 70%);
+  box-shadow: inset 0 0 0 1px rgba(200, 214, 232, 0.22);
+}
+#ui.hud-theme-tinywood .hud-picker-pic .hud-ico {
+  width: 26px;
+  height: 26px;
+}
+#ui.hud-theme-tinywood .hud-close {
+  border-radius: 3px;
+}
+
+/* switches: a thin carved track, a silver bead, moonlight when on */
+#ui.hud-theme-tinywood .hud-switch {
+  width: 38px;
+  border-radius: 3px;
+  background: rgba(40, 46, 58, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(196, 210, 228, 0.18);
+}
+#ui.hud-theme-tinywood .hud-switch-knob {
+  border-radius: 2px;
+  background: linear-gradient(180deg, #eef3f9, #b9c4d2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+#ui.hud-theme-tinywood .hud-switch[aria-checked='true'] {
+  background: rgba(170, 190, 220, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(226, 236, 250, 0.4);
+}
+#ui.hud-theme-tinywood .hud-switch[aria-checked='true'] .hud-switch-knob {
+  transform: translateX(16px);
+}
+#ui.hud-theme-tinywood .hud-toggle-row:hover .hud-switch:not([aria-checked='true']) {
+  background: rgba(56, 64, 80, 0.9);
+}
+
+/* the camera tiles (no hero switching now, but the panel can still open from a key) */
+#ui.hud-theme-tinywood .hud-tile {
+  border-radius: 3px;
+  background: rgba(200, 214, 232, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(200, 214, 232, 0.1);
+}
+#ui.hud-theme-tinywood .hud-tile:hover {
+  background: rgba(200, 214, 232, 0.08);
+}
+#ui.hud-theme-tinywood .hud-tile[aria-pressed='true'] {
+  background: rgba(200, 216, 240, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(214, 228, 246, 0.4);
+}
+#ui.hud-theme-tinywood .hud-tile-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: -4px 0 10px -4px;
+  border-radius: 50%;
+  background: rgba(200, 214, 232, 0.07);
+}
+#ui.hud-theme-tinywood .hud-tile .hud-tile-key {
+  border-radius: 2px;
+}
+#ui.hud-theme-tinywood .hud-tile[aria-pressed='true'] .hud-tile-key {
+  background: var(--tw-silver);
+  color: #0c0e13;
+  box-shadow: none;
+}
+
+/* the More menu */
+#ui.hud-theme-tinywood .hud-panel-more {
+  border-radius: 4px;
+}
+#ui.hud-theme-tinywood .hud-menu-row {
+  border-radius: 2px;
+}
+#ui.hud-theme-tinywood .hud-menu-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hud-border), transparent);
+}
+
+/* the Easter eggs list and its clue */
+#ui.hud-theme-tinywood .hud-secret {
+  border-top: 1px solid var(--hud-line);
+}
+#ui.hud-theme-tinywood .hud-clue {
+  border-radius: 3px;
+  background: rgba(200, 214, 232, 0.05);
+  box-shadow: inset 0 0 0 1px var(--tw-carve);
+}
+#ui.hud-theme-tinywood .hud-clue-text {
+  font-style: italic;
+  color: var(--hud-text-2);
+}
+#ui.hud-theme-tinywood .hud-clue-next {
+  border-radius: 2px;
+}
+
+/* ---- the pills, top right: the moth (eggs found) and the five beacons ---------------------------------------------- */
+#ui.hud-theme-tinywood .hud-eggs,
+#ui.hud-theme-tinywood .hud-vigils {
+  border-radius: 4px;
+}
+#ui.hud-theme-tinywood .hud-eggs {
+  padding: 0 13px 0 12px;
+}
+#ui.hud-theme-tinywood .hud-eggs > .hud-ico {
+  color: var(--tw-silver);
+  filter: drop-shadow(0 0 4px rgba(214, 228, 246, 0.35));
+}
+#ui.hud-theme-tinywood .hud-eggs-n {
+  font-weight: 600;
+}
+#ui.hud-theme-tinywood .hud-vigils {
+  gap: 2px;
+  padding: 0 10px;
+  color: var(--tw-dim);
+}
+#ui.hud-theme-tinywood .hud-vigil .hud-ico {
+  width: 22px;
+  height: 22px;
+}
+/* anchored to the right edge here, not by the shared HUD's left offset (which is read from the width and throws both
+   pills over the place name when it lays out at width 0). scenes/tinywood/hud-fight.js keeps --tw-eggs-w current. */
+#ui.hud-theme-tinywood > .hud-eggs {
+  left: auto !important;
+  right: var(--hud-edge);
+}
+#ui.hud-theme-tinywood > .hud-vigils {
+  left: auto !important;
+  right: calc(var(--hud-edge) + var(--tw-eggs-w, 0px));
+}
+#ui.hud-theme-tinywood .hud-vigil .hud-ico path.hud-fill {
+  fill: none;
+}
+#ui.hud-theme-tinywood .hud-vigil.is-lit {
+  color: var(--tw-silver);
+}
+#ui.hud-theme-tinywood .hud-vigil.is-lit .hud-ico path.hud-fill {
+  fill: var(--tw-flame);
+  stroke: var(--tw-flame);
+}
+#ui.hud-theme-tinywood .hud-vigil.is-lit .hud-ico {
+  filter: drop-shadow(0 0 5px var(--tw-flame-2));
+}
+
+/* ---- key caps: small square silver keys ----------------------------------------------------------------------------- */
+#ui.hud-theme-tinywood .hud-kbd {
+  border-radius: 2px;
+  background: rgba(40, 46, 58, 0.95);
+  color: var(--tw-moon);
+  box-shadow: inset 0 0 0 1px rgba(196, 210, 228, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.4);
+}
+#ui.hud-theme-tinywood .hud-panel-foot .hud-kbd {
+  background: rgba(40, 46, 58, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(196, 210, 228, 0.18);
+}
+/* the E prompt: a silver key */
+#ui.hud-theme-tinywood .hud-prompt {
+  border-radius: 4px;
+}
+#ui.hud-theme-tinywood .hud-prompt .hud-prompt-key {
+  color: #0c0e13;
+  border-radius: 2px;
+  background: rgba(226, 234, 244, 0.96);
+}
+#ui.hud-theme-tinywood .hud-prompt .hud-prompt-key.is-down {
+  background: rgba(176, 188, 204, 0.96);
+}
+#ui.hud-theme-tinywood .hud-prompt .hud-prompt-ico {
+  display: inline-flex;
+  margin: 0 -4px 0 -1px;
+  color: var(--tw-silver);
+}
+#ui.hud-theme-tinywood .hud-prompt .hud-prompt-ico:empty {
+  display: none;
+}
+
+/* ---- toasts ---------------------------------------------------------------------------------------------------------- */
+#ui.hud-theme-tinywood .hud-toast {
+  border-radius: 4px;
+}
+#ui.hud-theme-tinywood .hud-toast > .hud-ico {
+  color: var(--tw-silver);
+}
+#ui.hud-theme-tinywood .hud-toast-tag {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hud-label);
+}
+
+/* ---- the help -------------------------------------------------------------------------------------------------------- */
+#ui.hud-theme-tinywood .hud-help {
+  background: rgba(2, 3, 6, 0.5);
+}
+#ui.hud-theme-tinywood .hud-help-card {
+  border-radius: 4px;
+}
+#ui.hud-theme-tinywood .hud-help-heroes {
+  border-top: 1px solid var(--hud-line);
+}
+#ui.hud-theme-tinywood .hud-help-hero h3 .hud-ico {
+  color: var(--tw-silver);
+}
+
+/* ---- the talk card: a portrait in a silver ring, a moth above it, the name in the old serif --------------------------- */
+#ui.hud-theme-tinywood .hud-talk {
+  border-radius: 4px;
+  padding: 15px 20px 15px 16px;
+}
+#ui.hud-theme-tinywood .hud-talk-face {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(214, 228, 246, 0.5), 0 0 0 4px rgba(8, 10, 14, 0.9), 0 0 0 5px rgba(196, 210, 228, 0.2), 0 4px 12px -2px rgba(0, 0, 0, 0.8);
+}
+#ui.hud-theme-tinywood .hud-talk-pic,
+#ui.hud-theme-tinywood .hud-talk-pic > * {
+  width: 68px;
+  height: 68px;
+}
+#ui.hud-theme-tinywood .hud-talk::before {
+  content: '';
+  position: absolute;
+  left: 34px;
+  top: -9px;
+  width: 30px;
+  height: 21px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Cpath d='M13.4 6.4C12.6 4 11 2.6 9.6 2.2M14.6 6.4c.8-2.4 2.4-3.8 3.8-4.2' fill='none' stroke='%23cdd7e3' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M12.6 9C9 4.2 3.2 2.4 1.4 4.4.6 7.2 5.2 11 12.4 11.6ZM15.4 9c3.6-4.8 9.4-6.6 11.2-4.6.8 2.8-3.8 6.6-11 7.2ZM12.6 12.6C8 13 4.4 15.6 5.6 18c1.6 1.6 5.4-1 7.2-3.6ZM15.4 12.6c4.6.4 8.2 3 7 5.4-1.6 1.6-5.4-1-7.2-3.6Z' fill='%23cdd7e3' fill-opacity='.92'/%3E%3Cpath d='M4.4 5.6c2.6.6 5.4 2.2 7.4 4.6M23.6 5.6c-2.6.6-5.4 2.2-7.4 4.6' fill='none' stroke='%230b0d12' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpath d='M14 6c-1 0-1.4 1-1.4 2.4v6.2c0 1.4.5 2.6 1.4 2.6s1.4-1.2 1.4-2.6V8.4C15.4 7 15 6 14 6Z' fill='%23eef3f9'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+  z-index: 2;
+  pointer-events: none;
+}
+#ui.hud-theme-tinywood .hud-talk.no-face::before {
+  left: 18px;
+}
+#ui.hud-theme-tinywood .hud-talk-name {
+  font-family: var(--tw-serif);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  color: var(--tw-moon);
+}
+#ui.hud-theme-tinywood .hud-talk-line {
+  font-size: 16.5px;
+  line-height: 23px;
+  color: var(--hud-text-2);
+}
+#ui.hud-theme-tinywood .hud-talk-next {
+  color: var(--hud-label);
+}
+#ui.hud-theme-tinywood .hud-talk-next .hud-kbd {
+  min-width: 22px;
+  padding: 0;
+  color: #0c0e13;
+  background: rgba(226, 234, 244, 0.92);
+  box-shadow: none;
+}
+#ui.hud-theme-tinywood .hud-talk.is-said .hud-talk-next .hud-kbd {
+  animation: tw-bob 1.8s ease-in-out 0.4s infinite;
+}
+@keyframes tw-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+/* ---- the quest line: a thin tablet under the fight pill ------------------------------------------------------------ */
+#ui.hud-theme-tinywood .hud-quest {
+  top: 128px;
+  border-radius: 3px;
+  color: var(--hud-text);
+  letter-spacing: 0.02em;
+}
+#ui.hud-theme-tinywood .hud-quest > .hud-ico {
+  color: var(--tw-silver);
+}
+#ui.hud-theme-tinywood .hud-quest.is-new {
+  animation: tw-quest-new 1.6s var(--tw-ease);
+}
+@keyframes tw-quest-new {
+  0% {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(214, 228, 246, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 0 12px rgba(214, 228, 246, 0);
+  }
+}
+
+/* ---- the picture card and its caption (the closing card) --------------------------------------------------------- */
+#ui.hud-theme-tinywood .hud-card {
+  background: rgba(2, 3, 6, 0.6);
+}
+#ui.hud-theme-tinywood .hud-card-frame {
+  border-radius: 4px;
+}
+#ui.hud-theme-tinywood .hud-card-title {
+  font-family: var(--tw-serif);
+  letter-spacing: 0.06em;
+  color: var(--tw-moon);
+}
+#ui.hud-theme-tinywood .hud-card-title::before,
+#ui.hud-theme-tinywood .hud-card-title::after {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin: 0 10px;
+  vertical-align: -1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21.2 2.8C13.6 3.6 6.4 9 4 20c7.4-.6 15-6.8 17.2-17.2Z' fill='%23cdd7e3' fill-opacity='.9'/%3E%3Cpath d='M2.6 21.4 19 5' fill='none' stroke='%230b0d12' stroke-width='1' stroke-linecap='round' stroke-opacity='.75'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#ui.hud-theme-tinywood .hud-card-title::after {
+  transform: scaleX(-1);
+}
+
+/* ---- smaller windows ------------------------------------------------------------------------------------------------- */
+@media (max-height: 760px) {
+  #ui.hud-theme-tinywood .hud-quest {
+    top: 118px;
+  }
+}
+/* phone, upright: the beacons drop under the egg pill (small), the toasts go below the quest line so the place name
+   stays clear */
+@media (max-width: 600px) {
+  #ui.hud-theme-tinywood > .hud-vigils {
+    right: var(--hud-edge);
+    top: calc(var(--hud-edge) + 50px);
+    height: 34px;
+    padding: 0 8px;
+    gap: 0;
+  }
+  #ui.hud-theme-tinywood .hud-vigil .hud-ico {
+    width: 16px;
+    height: 16px;
+  }
+  #ui.hud-theme-tinywood > .hud-toasts {
+    top: 176px;
+  }
+}
+/* phone, on its side: the toasts sit under the top row */
+@media (max-height: 500px) and (min-width: 601px) {
+  #ui.hud-theme-tinywood > .hud-toasts {
+    top: calc(var(--hud-edge) + 52px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ui.hud-theme-tinywood .hud-quest.is-new,
+  #ui.hud-theme-tinywood .hud-talk-next .hud-kbd,
+  #ui.hud-theme-tinywood .tw-quiver.lit .tw-flame {
+    animation: none !important;
+  }
+}
+
+/* ---- the fight (scenes/tinywood/hud-fight.js): hearts, the quiver, what she carries ------------------------------------ */
+#ui.hud-theme-tinywood .tw-fight {
+  position: absolute;
+  left: 20px;
+  top: 78px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 15px 0 13px;
+  border-radius: 4px;
+  border: 1px solid var(--hud-border);
+  color: var(--hud-text);
+  font: 600 15px/1 'Outfit', system-ui, sans-serif;
+  pointer-events: none;
+  z-index: 4;
+}
+#ui.hud-theme-tinywood .tw-hearts {
+  display: flex;
+  gap: 4px;
+}
+#ui.hud-theme-tinywood .tw-heart {
+  width: 21px;
+  height: 18px;
+  display: block;
+}
+#ui.hud-theme-tinywood .tw-heart svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+#ui.hud-theme-tinywood .tw-heart-bg {
+  fill: rgba(150, 164, 184, 0.16);
+}
+#ui.hud-theme-tinywood .tw-heart-fg {
+  fill: var(--tw-blood);
+}
+#ui.hud-theme-tinywood .tw-heart-shine {
+  fill: rgb(232, 120, 120);
+}
+#ui.hud-theme-tinywood .tw-heart[data-fill='half'] .tw-heart-fg {
+  clip-path: inset(0 50% 0 0);
+}
+#ui.hud-theme-tinywood .tw-heart[data-fill='empty'] .tw-heart-fg {
+  display: none;
+}
+#ui.hud-theme-tinywood .tw-fight.hit .tw-heart-fg {
+  fill: rgb(240, 230, 230);
+}
+#ui.hud-theme-tinywood .tw-fight.low .tw-heart[data-fill='full'],
+#ui.hud-theme-tinywood .tw-fight.low .tw-heart[data-fill='half'] {
+  animation: tw-heart-low 0.8s steps(2) infinite;
+}
+@keyframes tw-heart-low {
+  50% {
+    opacity: 0.5;
+  }
+}
+#ui.hud-theme-tinywood .tw-fight-sep {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid var(--hud-border);
+}
+#ui.hud-theme-tinywood .tw-quiver {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 46px;
+}
+#ui.hud-theme-tinywood .tw-quiver svg {
+  width: 17px;
+  height: 17px;
+  overflow: visible;
+  fill: var(--tw-silver);
+}
+#ui.hud-theme-tinywood .tw-quiver .tw-fletch {
+  fill: rgb(150, 164, 184);
+}
+#ui.hud-theme-tinywood .tw-quiver .tw-flame {
+  display: none;
+  fill: var(--tw-flame);
+}
+#ui.hud-theme-tinywood .tw-quiver b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#ui.hud-theme-tinywood .tw-quiver.low b {
+  color: var(--tw-flame);
+}
+#ui.hud-theme-tinywood .tw-quiver.empty b,
+#ui.hud-theme-tinywood .tw-quiver.empty svg {
+  color: rgb(220, 90, 84);
+  fill: rgb(220, 90, 84);
+}
+/* the arrow on the string burns */
+#ui.hud-theme-tinywood .tw-quiver.lit svg {
+  filter: drop-shadow(0 0 4px rgba(238, 150, 70, 0.9));
+}
+#ui.hud-theme-tinywood .tw-quiver.lit .tw-flame {
+  display: inline;
+  animation: tw-flick 0.36s steps(2) infinite;
+}
+#ui.hud-theme-tinywood .tw-quiver.lit b {
+  color: var(--tw-flame);
+}
+#ui.hud-theme-tinywood .tw-fight.lit {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 18px -4px rgba(238, 150, 70, 0.55), inset 0 1px 0 rgba(238, 196, 128, 0.15);
+}
+@keyframes tw-flick {
+  50% {
+    fill: rgb(255, 236, 190);
+  }
+}
+/* what she carries (a hunter's eye for Old Toad) */
+#ui.hud-theme-tinywood .tw-carry {
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  border-left: 1px solid var(--hud-line);
+}
+#ui.hud-theme-tinywood .tw-carry[hidden] {
+  display: none;
+}
+#ui.hud-theme-tinywood .tw-carry svg {
+  width: 22px;
+  height: 14px;
+}
+#ui.hud-theme-tinywood .tw-eye-white {
+  fill: rgb(214, 206, 170);
+}
+#ui.hud-theme-tinywood .tw-eye-iris {
+  fill: rgb(200, 150, 40);
+}
+#ui.hud-theme-tinywood .tw-eye-pupil {
+  fill: #0c0e13;
+}
+
+/* ---- the boss bar (hud-fight.js): the name in the old serif over a long thin bar of old blood ----------------------- */
+#ui.hud-theme-tinywood .tw-boss {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--hud-bottom, 24px) + 66px);
+  width: min(560px, calc(100vw - 80px));
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  padding: 10px 18px 13px;
+  border-radius: 4px;
+  border: 1px solid var(--hud-border);
+  background: linear-gradient(180deg, rgba(14, 17, 24, 0.82), rgba(6, 7, 10, 0.9));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 18px 40px -16px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 4;
+  text-align: center;
+  transition: opacity 1.2s ease;
+}
+#ui.hud-theme-tinywood .tw-boss[hidden] {
+  display: none;
+}
+#ui.hud-theme-tinywood .tw-boss-name {
+  display: block;
+  margin-bottom: 8px;
+  font: 600 19px/22px var(--tw-serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tw-moon);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+#ui.hud-theme-tinywood .tw-boss-name::before,
+#ui.hud-theme-tinywood .tw-boss-name::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 12px;
+  vertical-align: 3px;
+  transform: rotate(45deg);
+  background: rgba(200, 214, 232, 0.55);
+}
+#ui.hud-theme-tinywood .tw-boss-track {
+  position: relative;
+  display: block;
+  height: 9px;
+  border: 1px solid rgba(196, 210, 228, 0.32);
+  background: rgba(30, 8, 12, 0.85);
+  overflow: hidden;
+}
+#ui.hud-theme-tinywood .tw-boss-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background: linear-gradient(180deg, rgb(196, 44, 52), rgb(120, 16, 26));
+  transition: transform 0.45s var(--tw-ease);
+}
+#ui.hud-theme-tinywood .tw-boss-ticks {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0, 0, 0, 0.55) calc(10% - 1px) 10%);
+}
+/* a panel or the help open over it: the bar steps back */
+#ui.hud-theme-tinywood:has(.hud-panel.is-open) .tw-boss,
+#ui.hud-theme-tinywood:has(.hud-help.is-open) .tw-boss {
+  opacity: 0;
+}
+#ui.hud-theme-tinywood .tw-boss.dead {
+  opacity: 0.35;
+}
+
+/* ---- the final round (Dec 7; docs/tinywood/CRITIC-final.md, package B) ---------------------------------------------- */
+/* finding 6: a talk card or a caption up in a boss fight: the bar stands on top of the card, not on its name
+   (hud-fight.js keeps --tw-talk-h, the card's height) */
+#ui.hud-theme-tinywood.hud-talking .tw-boss {
+  bottom: calc(var(--hud-bottom, 24px) + var(--tw-talk-h, 100px) + 14px);
+}
+/* finding 7: the Keys card. The hearts, the quiver and the quest step back while it is open (they sat on top of it on
+   a phone on its side), and the card scrolls inside the window */
+#ui.hud-theme-tinywood:has(.hud-help.is-open) .tw-fight,
+#ui.hud-theme-tinywood:has(.hud-help.is-open) > .hud-quest,
+#ui.hud-theme-tinywood:has(.hud-help.is-open) > .hud-vigils,
+#ui.hud-theme-tinywood:has(.hud-help.is-open) > .hud-eggs {
+  opacity: 0;
+  pointer-events: none;
+}
+#ui.hud-theme-tinywood .hud-help-card {
+  max-height: calc(100% - 32px);
+  overscroll-behavior: contain;
+}
+/* upright phone: one column, each key over its words */
+@media (max-width: 600px) {
+  #ui.hud-theme-tinywood .hud-help-card {
+    width: calc(100vw - 24px);
+    padding: 15px 16px 13px;
+  }
+  #ui.hud-theme-tinywood .hud-help-cols {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin-top: 10px;
+  }
+  #ui.hud-theme-tinywood .hud-help-col + .hud-help-col {
+    margin-top: 8px;
+  }
+  #ui.hud-theme-tinywood .hud-help-col .hud-help-row,
+  #ui.hud-theme-tinywood .hud-help-col:nth-child(2) .hud-help-row,
+  #ui.hud-theme-tinywood .hud-help-col:nth-child(3) .hud-help-row {
+    grid-template-columns: 92px 1fr;
+    min-height: 28px;
+  }
+  #ui.hud-theme-tinywood .hud-help-foot {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+}
+/* phone on its side: two columns side by side, the card's full height scrolls */
+@media (max-height: 500px) and (min-width: 601px) {
+  #ui.hud-theme-tinywood .hud-help-card {
+    max-height: calc(100% - 20px);
+    padding: 12px 20px 10px;
+  }
+  #ui.hud-theme-tinywood .hud-help-cols {
+    grid-template-columns: 1.25fr 1fr;
+    margin-top: 8px;
+  }
+  #ui.hud-theme-tinywood .hud-help-cols {
+    align-items: start;
+  }
+  #ui.hud-theme-tinywood .hud-help-col:first-child {
+    grid-row: span 2;
+  }
+  #ui.hud-theme-tinywood .hud-help-col:nth-child(3) {
+    grid-column: 2;
+  }
+  #ui.hud-theme-tinywood .hud-help-row {
+    min-height: 26px;
+  }
+}
+/* finding 1 and cozy 5: while the story owns the night (ui/hud.js, config skyLock) the place card has no season, day
+   or hour line, the season button is gone and the sky button is one small moon (T: midnight and back) */
+#ui.hud-theme-tinywood.hud-sky-locked .hud-place-line {
+  display: none;
+}
+#ui.hud-theme-tinywood.hud-sky-locked .hud-bar [data-open='sky'] {
+  color: var(--tw-silver);
+}
